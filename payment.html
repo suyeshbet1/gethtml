@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>UPI Payment</title>
+  <script src="https://cdn.ekqr.in/ekqr_sdk.js"></script>
+</head>
+<body>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const sessionId = params.get("session_id");
+
+  if (!sessionId) {
+    document.body.innerText = "Invalid session";
+  } else {
+    const sdk = new EKQR({
+      sessionId,
+      callbacks: {
+        onSuccess: () => {
+          window.ReactNativeWebView?.postMessage(
+            JSON.stringify({ status: "success" })
+          );
+        },
+        onError: () => {
+          window.ReactNativeWebView?.postMessage(
+            JSON.stringify({ status: "error" })
+          );
+        },
+        onCancelled: () => {
+          window.ReactNativeWebView?.postMessage(
+            JSON.stringify({ status: "cancelled" })
+          );
+        }
+      }
+    });
+
+    sdk.pay();
+  }
+</script>
+</body>
+</html>
